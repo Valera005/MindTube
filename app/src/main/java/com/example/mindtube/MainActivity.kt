@@ -2,6 +2,7 @@ package com.example.mindtube
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -56,18 +58,22 @@ class MainActivity : ComponentActivity() {
 fun Greeting() {
     var searchPrompt by remember { mutableStateOf("") };
 
-    Scaffold(modifier = Modifier.fillMaxSize()) {
+    Scaffold(modifier = Modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) {
+
+        Log.d("deb", "Greeting: ${MaterialTheme.colorScheme.primary}")
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = stringResource(id = R.string.test))
+            Text(text = stringResource(id = R.string.test), modifier = Modifier.align(Alignment.TopCenter), color = MaterialTheme.colorScheme.onBackground )
 
             OutlinedTextField(
                 value = searchPrompt,
                 modifier = Modifier.width(300.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = Color.Gray,
-                    focusedBorderColor = Color.Red,
+
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onBackground,
+                    focusedBorderColor = MaterialTheme.colorScheme.secondary,
+//                    focusedBorderColor = Color.Red
                 ),
                 trailingIcon = {
                     Icon(Icons.Default.Search, contentDescription = "search")
