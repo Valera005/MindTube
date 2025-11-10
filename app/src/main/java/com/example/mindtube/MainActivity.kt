@@ -33,6 +33,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHost
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.mindtube.navigation.Screen
+import com.example.mindtube.ui.components.BottomBar
+import com.example.mindtube.ui.screens.HomeScreen
+import com.example.mindtube.ui.screens.ProfileScreen
+import com.example.mindtube.ui.screens.SavedScreen
 import com.example.mindtube.ui.theme.MindTubeTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,13 +50,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MindTubeTheme {
-                Greeting()
-//                Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-//                    Greeting(
-//                        name = "Android",
-//                        modifier = Modifier.padding(innerPadding)
-//                    )
-//                }
+                MainScreen()
             }
         }
     }
@@ -55,39 +58,24 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
-fun Greeting() {
-    var searchPrompt by remember { mutableStateOf("") };
+fun MainScreen() {
+    val navController = rememberNavController()
 
-    Scaffold(modifier = Modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) {
-
-        Log.d("deb", "Greeting: ${MaterialTheme.colorScheme.primary}")
-
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = stringResource(id = R.string.test), modifier = Modifier.align(Alignment.TopCenter), color = MaterialTheme.colorScheme.onBackground )
-
-            OutlinedTextField(
-                value = searchPrompt,
-                modifier = Modifier.width(300.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-
-                    unfocusedBorderColor = MaterialTheme.colorScheme.onBackground,
-                    focusedBorderColor = MaterialTheme.colorScheme.secondary,
-//                    focusedBorderColor = Color.Red
-                ),
-                trailingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = "search")
-                },
-                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-
-                    }
-                ),
-                onValueChange = {
-                    searchPrompt = it;
-                })
-
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            BottomBar(navController)
+        }
+    ) {
+        NavHost(
+            navController= navController,
+            startDestination = Screen.Home.route
+        )
+        {
+            composable(Screen.Home.route) { HomeScreen( {}, ) }
+            composable(Screen.Saved.route) { SavedScreen() }
+            composable(Screen.Profile.route) { ProfileScreen() }
         }
 
     }
@@ -97,6 +85,6 @@ fun Greeting() {
 @Composable
 fun GreetingPreview() {
     MindTubeTheme {
-        Greeting()
+        MainScreen()
     }
 }
