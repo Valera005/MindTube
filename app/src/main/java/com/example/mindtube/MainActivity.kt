@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,12 +16,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,20 +35,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHost
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.mindtube.navigation.Screen
 import com.example.mindtube.ui.components.BottomBar
 import com.example.mindtube.ui.screens.HomeScreen
 import com.example.mindtube.ui.screens.ProfileScreen
 import com.example.mindtube.ui.screens.SavedScreen
+import com.example.mindtube.ui.screens.VideoListScreen
 import com.example.mindtube.ui.theme.MindTubeTheme
 
+@ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@ExperimentalMaterial3Api
 fun MainScreen() {
     val navController = rememberNavController()
 
@@ -66,23 +79,62 @@ fun MainScreen() {
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             BottomBar(navController)
+        },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        "MindTube", color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp,
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            // 2. You use the fontWeight property
+                            fontWeight = FontWeight.Bold
+                        ),
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    // Uses your defined surface color (subtle gray)
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
         }
     ) {
         NavHost(
-            navController= navController,
+            navController = navController,
             startDestination = Screen.Home.route
         )
         {
-            composable(Screen.Home.route) { HomeScreen( {}, ) }
+            composable(Screen.Home.route) { HomeScreen { prompt ->
+                // Navigate to the video list, passing the typed query
+                navController.navigate(Screen.VideoList.createRoute(prompt))
+            }
+            }
             composable(Screen.Saved.route) { SavedScreen() }
             composable(Screen.Profile.route) { ProfileScreen() }
+
+            // Add the new destination for the Video List
+            composable(
+                route = Screen.VideoList.route,
+                // Define the arguments it expects
+                arguments = listOf(navArgument("prompt") { type = NavType.StringType })
+            ) { backStackEntry ->
+                // 1. Extract the prompt passed from Home
+                val prompt = backStackEntry.arguments?.getString("prompt") ?: ""
+
+                // 2. Render the VideoListScreen
+                VideoListScreen(
+                    prompt = prompt,
+                    onVideoClick = { /* Handle video click later */ }
+                )
+            }
         }
 
     }
 }
 
+
 @Preview(showBackground = true)
 @Composable
+@ExperimentalMaterial3Api
 fun GreetingPreview() {
     MindTubeTheme {
         MainScreen()

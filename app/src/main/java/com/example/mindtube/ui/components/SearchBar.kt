@@ -42,9 +42,12 @@ fun SearchBar(
         keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(
             onDone = {
-                onSearchAction(searchPrompt)
+                if (searchPrompt.isNotBlank()) {
+                    onSearchAction(searchPrompt)
+                }
             }),
         onValueChange = {
             searchPrompt = it;
-        })
+        },
+        singleLine = true)
 }

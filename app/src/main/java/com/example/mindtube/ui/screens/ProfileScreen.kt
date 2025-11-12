@@ -3,6 +3,7 @@ package com.example.mindtube.ui.screens
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -31,5 +32,5 @@ import com.example.mindtube.ui.components.SearchBar
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun ProfileScreen() {
-   Text("Profile Screen")
+   Text("Profile Screen", modifier = Modifier.padding(top = 200.dp))
 }
