@@ -5,20 +5,21 @@ data class VideoItem(
     val title: String,
     val videoId: String,     // The ID you need for the player
     val viewCount: Long,
-    val thumbnails: List<Thumbnail>,
+    val thumbnail: Thumbnail,
+    val published: Long,
+    val author: AuthorItem,
     val description: String?,
-    val author: AuthorItem?,
 )
 
 data class AuthorItem(
     val author: String,
     val authorId: String,
-    val thumbnails: List<Thumbnail>
+    val thumbnail: Thumbnail
 )
 
 data class Thumbnail(
     val width: Int,
     val height: Int,
     val url: String,
-    val quality: String?, // e.g., "maxres", "high", "medium"
+    val quality: String?, // "maxres", "high", "medium"
 )

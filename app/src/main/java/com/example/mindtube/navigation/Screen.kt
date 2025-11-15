@@ -7,4 +7,7 @@ sealed class Screen(val route: String) {
     object VideoList : Screen("VideoList/{prompt}") {
         fun createRoute(prompt: String) = "VideoList/$prompt"
     }
+    object Video : Screen("Video/{videoId}") {
+        fun createRoute(videoId: String) = "Video/$videoId"
+    }
 }

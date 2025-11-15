@@ -31,9 +31,9 @@ import com.example.mindtube.ui.components.SearchBar
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun HomeScreen(
+    initialSearchQuery: String = "",
     onSearchAction: (String) -> Unit
 ) {
-
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
@@ -42,7 +42,10 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        SearchBar(onSearchAction)
+        SearchBar(
+            initialValue = initialSearchQuery,
+            onSearchAction = onSearchAction
+        )
     }
 
 }

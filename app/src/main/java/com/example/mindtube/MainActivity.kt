@@ -53,6 +53,8 @@ import com.example.mindtube.ui.screens.HomeScreen
 import com.example.mindtube.ui.screens.ProfileScreen
 import com.example.mindtube.ui.screens.SavedScreen
 import com.example.mindtube.ui.screens.VideoListScreen
+import com.example.mindtube.ui.screens.VideoScreen
+import com.example.mindtube.ui.state.SearchState
 import com.example.mindtube.ui.theme.MindTubeTheme
 
 @ExperimentalMaterial3Api
@@ -103,10 +105,14 @@ fun MainScreen() {
             startDestination = Screen.Home.route
         )
         {
-            composable(Screen.Home.route) { HomeScreen { prompt ->
-                // Navigate to the video list, passing the typed query
-                navController.navigate(Screen.VideoList.createRoute(prompt))
-            }
+            composable(Screen.Home.route) { 
+                HomeScreen(
+                    initialSearchQuery = SearchState.lastSearchQuery,
+                    onSearchAction = { prompt ->
+                        SearchState.lastSearchQuery = prompt
+                        navController.navigate(Screen.VideoList.createRoute(prompt))
+                    }
+                )
             }
             composable(Screen.Saved.route) { SavedScreen() }
             composable(Screen.Profile.route) { ProfileScreen() }
@@ -123,8 +129,32 @@ fun MainScreen() {
                 // 2. Render the VideoListScreen
                 VideoListScreen(
                     prompt = prompt,
-                    onVideoClick = { /* Handle video click later */ }
+                    onVideoClick = { video ->
+                        SearchState.selectedVideo = video
+                        navController.navigate(Screen.Video.createRoute(video.videoId))
+                    },
+                    onSearchAction = { newPrompt ->
+                        SearchState.lastSearchQuery = newPrompt
+                        navController.navigate(Screen.VideoList.createRoute(newPrompt))
+                    },
+                    paddingValues = it
                 )
+            }
+
+            composable(
+                route = Screen.Video.route,
+                arguments = listOf(navArgument("videoId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val videoId = backStackEntry.arguments?.getString("videoId") ?: ""
+                val video = SearchState.selectedVideo
+                    ?: SearchState.currentVideoList.find { it.videoId == videoId }
+
+                if (video != null) {
+                    VideoScreen(
+                        video = video,
+                        modifier = Modifier.padding(it)
+                    )
+                }
             }
         }
 

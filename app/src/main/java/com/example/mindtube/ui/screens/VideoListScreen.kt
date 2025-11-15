@@ -1,37 +1,31 @@
 package com.example.mindtube.ui.screens
 
-import android.annotation.SuppressLint
-import androidx.compose.foundation.layout.Box
+import android.util.Log
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.mindtube.R
-import com.example.mindtube.network.YouTubeApi
-import com.example.mindtube.ui.components.SearchBar
-import com.example.mindtube.ui.components.VideoItemCard
+import com.example.mindtube.network.RetrofitClient
+import com.example.mindtube.network.api.VideoSearchResult
+import com.example.mindtube.network.api.toVideoCardItem
+import com.example.mindtube.ui.components.CompactSearchBar
+import com.example.mindtube.ui.components.VideoCard
+import com.example.mindtube.ui.state.SearchState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 fun formatViewCount(views: Long): String {
     return when {
@@ -44,43 +38,103 @@ fun formatViewCount(views: Long): String {
 @Composable
 fun VideoListScreen(
     prompt: String,
-    onVideoClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onVideoClick: (com.example.mindtube.model.VideoItem) -> Unit,
+    onSearchAction: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    paddingValues: PaddingValues = PaddingValues(0.dp),
 ) {
-    // 1. Fetch data (In real app, this comes from ViewModel)
-    // using 'remember' to ensure we don't re-fetch on every small recomposition
-    val videos = remember(prompt) { YouTubeApi.searchVideos(prompt) }
+    // State to hold the videos
+    var videos by remember(prompt) { mutableStateOf<List<VideoSearchResult>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
-    ) { padding ->
+    // Fetch data when prompt changes
+    LaunchedEffect(prompt) {
+        if (prompt.isNotBlank()) {
+            isLoading = true
+            errorMessage = null
+            try {
+                videos = withContext(Dispatchers.IO) {
+                    RetrofitClient.youtubeApi.search(prompt, type = "video", sort = "relevance")
+                }
+                SearchState.currentVideoList = videos.map { it.toVideoCardItem() }
+                Log.d("VideoListScreen", "Videos: $videos")
+            } catch (e: Exception) {
+                errorMessage = "Failed to load videos: ${e.message}"
+                videos = emptyList()
+            } finally {
+                isLoading = false
+            }
+        }
+    }
 
-        // 2. The List
-        LazyColumn(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            // Optional: Add a header showing what we searched for
+    // 2. The List
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+    ) {
+        // Search bar at the top
+        item {
+            CompactSearchBar(
+                initialValue = prompt,
+                onSearchAction = onSearchAction,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+        }
+
+        // Optional: Add a header showing what we searched for
+        if (prompt.isNotBlank()) {
             item {
                 Text(
                     text = "Results for \"$prompt\"",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
-            }
-
-            // The Video Items
-            items(videos) { video ->
-                VideoItemCard(
-                    video = video,
-                    onVideoClick = onVideoClick
-                )
-
-                // Optional: Divider between items (YouTube doesn't usually use lines, just space)
-                // HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-    }
+
+            // Show loading or error state
+            if (isLoading) {
+                item {
+                    Text(
+                        text = "Loading...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            } else if (errorMessage != null) {
+                item {
+                    Text(
+                        text = errorMessage ?: "Unknown error",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            } else if (videos.isEmpty() && prompt.isNotBlank()) {
+                item {
+                    Text(
+                        text = "No videos found",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+
+            items(videos) { video ->
+                val videoItem = video.toVideoCardItem()
+                VideoCard(
+                    video = videoItem,
+                    onVideoClick = { 
+                        onVideoClick(videoItem)
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+
 }
