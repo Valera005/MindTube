@@ -42,7 +42,7 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.onBackground
         )
 
-        SearchBar { onSearchAction }
+        SearchBar(onSearchAction)
     }
 
 }
