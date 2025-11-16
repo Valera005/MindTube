@@ -55,7 +55,9 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6") // Allows Compose to observe ViewModels
     implementation("androidx.compose.material:material-icons-extended") // Adds extra Material icons
-    
+
+    // todo: remove if not needed
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:11.1.0")
     // Room database
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

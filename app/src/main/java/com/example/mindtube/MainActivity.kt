@@ -130,7 +130,6 @@ fun MainScreen() {
                 VideoListScreen(
                     prompt = prompt,
                     onVideoClick = { video ->
-                        SearchState.selectedVideo = video
                         navController.navigate(Screen.Video.createRoute(video.videoId))
                     },
                     onSearchAction = { newPrompt ->
@@ -146,15 +145,10 @@ fun MainScreen() {
                 arguments = listOf(navArgument("videoId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val videoId = backStackEntry.arguments?.getString("videoId") ?: ""
-                val video = SearchState.selectedVideo
-                    ?: SearchState.currentVideoList.find { it.videoId == videoId }
-
-                if (video != null) {
-                    VideoScreen(
-                        video = video,
-                        modifier = Modifier.padding(it)
-                    )
-                }
+                VideoScreen(
+                    videoId = videoId,
+                    modifier = Modifier.padding(it)
+                )
             }
         }
 

@@ -29,12 +29,9 @@ data class VideoSearchResult(
 )
 
 fun VideoSearchResult.toVideoCardItem(): VideoItem {
-
-    // Pick best video thumbnail: prefer maxres, otherwise first available
     val mainThumb = videoThumbnails.firstOrNull { it.quality == "maxres" }
         ?: videoThumbnails.firstOrNull()
 
-    // Pick auto thumbnail for author: width 512 preferred
     val authorThumb = authorThumbnails.firstOrNull { it.width == 512 }
         ?: videoThumbnails.firstOrNull()
 
