@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +57,7 @@ import com.example.mindtube.ui.screens.VideoListScreen
 import com.example.mindtube.ui.screens.VideoScreen
 import com.example.mindtube.ui.state.SearchState
 import com.example.mindtube.ui.theme.MindTubeTheme
+import com.example.mindtube.sensor.rememberLightSensorState
 
 @ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
@@ -63,7 +65,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MindTubeTheme {
+            val isLowLight = rememberLightSensorState()
+            val shouldUseDarkMode = isLowLight || isSystemInDarkTheme()
+            
+            MindTubeTheme(darkTheme = shouldUseDarkMode) {
                 MainScreen()
             }
         }
