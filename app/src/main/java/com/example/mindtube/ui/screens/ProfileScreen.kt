@@ -32,5 +32,5 @@ import com.example.mindtube.ui.components.SearchBar
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun ProfileScreen() {
-   Text("Profile Screen", modifier = Modifier.padding(top = 200.dp))
+   Text(stringResource(R.string.profile_screen), modifier = Modifier.padding(top = 200.dp))
 }

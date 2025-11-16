@@ -19,8 +19,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.mindtube.R
 
 @Composable
 fun SearchBar(
@@ -39,7 +41,7 @@ fun SearchBar(
             focusedBorderColor = MaterialTheme.colorScheme.secondary,
         ),
         trailingIcon = {
-            Icon(Icons.Default.Search, contentDescription = "search")
+            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
         },
         keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(
@@ -74,11 +76,11 @@ fun CompactSearchBar(
             focusedIndicatorColor = MaterialTheme.colorScheme.secondary,
         ),
         leadingIcon = {
-            Icon(Icons.Default.Search, contentDescription = "search")
+            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
         },
         placeholder = {
             androidx.compose.material3.Text(
-                text = "Search videos...",
+                text = stringResource(R.string.search_placeholder),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             )
         },

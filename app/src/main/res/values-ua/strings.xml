@@ -1,4 +1,48 @@
 <resources>
     <string name="app_name">MindTube</string>
-    <string name="test">Test Ua</string>
+    
+    <string name="home">Головна</string>
+    <string name="saved">Збережені</string>
+    <string name="profile">Профіль</string>
+    
+    <string name="home_screen">Головний екран</string>
+    <string name="saved_videos">Збережені відео</string>
+    <string name="profile_screen">Екран профілю</string>
+    
+    <string name="search">Пошук</string>
+    <string name="search_videos">Пошук відео…</string>
+    <string name="search_placeholder">Пошук відео…</string>
+    
+    <string name="results_for">Результати для \"%1$s\"</string>
+    <string name="no_videos_found">Відео не знайдено</string>
+    <string name="unknown_error">Невідома помилка</string>
+    <string name="failed_to_load_videos">Не вдалося завантажити відео: %1$s</string>
+    <string name="failed_to_load_video">Не вдалося завантажити відео: %1$s</string>
+    <string name="video_not_found">Відео не знайдено</string>
+    
+    <string name="video_thumbnail">Мініатюра відео: %1$s</string>
+    <string name="channel">Канал: %1$s</string>
+    <string name="unknown_channel">Невідомий канал</string>
+    
+    <string name="description">Опис</string>
+    
+    <string name="views">переглядів</string>
+    <string name="m_views">М переглядів</string>
+    <string name="k_views">К переглядів</string>
+    
+    <string name="just_now">щойно</string>
+    <string name="minute_ago">%1$d хвилину тому</string>
+    <string name="minutes_ago">%1$d хвилин тому</string>
+    <string name="hour_ago">%1$d годину тому</string>
+    <string name="hours_ago">%1$d годин тому</string>
+    <string name="day_ago">%1$d день тому</string>
+    <string name="days_ago">%1$d днів тому</string>
+    <string name="week_ago">%1$d тиждень тому</string>
+    <string name="weeks_ago">%1$d тижнів тому</string>
+    <string name="month_ago">%1$d місяць тому</string>
+    <string name="months_ago">%1$d місяців тому</string>
+    <string name="year_ago">%1$d рік тому</string>
+    <string name="years_ago">%1$d років тому</string>
+    
+    <string name="saved_videos_screen">Екран збережених відео</string>
 </resources>

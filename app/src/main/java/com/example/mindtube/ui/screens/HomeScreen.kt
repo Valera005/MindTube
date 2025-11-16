@@ -36,11 +36,6 @@ fun HomeScreen(
 ) {
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(id = R.string.test),
-            modifier = Modifier.align(Alignment.TopCenter),
-            color = MaterialTheme.colorScheme.onBackground
-        )
 
         SearchBar(
             initialValue = initialSearchQuery,

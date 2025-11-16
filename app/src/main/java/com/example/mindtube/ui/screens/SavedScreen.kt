@@ -31,5 +31,5 @@ import com.example.mindtube.ui.components.SearchBar
 @Composable
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun SavedScreen() {
-    Text("Saved videos screen")
+    Text(stringResource(R.string.saved_videos_screen))
 }

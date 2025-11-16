@@ -21,7 +21,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.mindtube.R
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.network.RetrofitClient
 import com.example.mindtube.network.api.VideoSearchResult
@@ -32,11 +34,12 @@ import com.example.mindtube.ui.state.SearchState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+@Composable
 fun formatViewCount(views: Long): String {
     return when {
-        views >= 1_000_000 -> String.format("%.1fM views", views / 1_000_000.0)
-        views >= 1_000 -> String.format("%.1fK views", views / 1_000.0)
-        else -> "$views views"
+        views >= 1_000_000 -> String.format("%.1f %s", views / 1_000_000.0, stringResource(R.string.m_views))
+        views >= 1_000 -> String.format("%.1f %s", views / 1_000.0, stringResource(R.string.k_views))
+        else -> "$views ${stringResource(R.string.views)}"
     }
 }
 
@@ -69,7 +72,7 @@ fun VideoListScreen(
                 SearchState.videoListCache[prompt] = videos
                 Log.d("VideoListScreen", "Videos: $videos")
             } catch (e: Exception) {
-                errorMessage = "Failed to load videos: ${e.message}"
+                errorMessage = "Failed to load videos: ${e.message ?: ""}"
                 videos = emptyList()
             } finally {
                 isLoading = false
@@ -105,8 +108,14 @@ fun VideoListScreen(
             }
         } else if (errorMessage != null) {
             item {
+                val displayError = if (errorMessage?.startsWith("Failed to load videos:") == true) {
+                    val errorDetail = errorMessage?.substringAfter("Failed to load videos: ") ?: ""
+                    stringResource(R.string.failed_to_load_videos, errorDetail)
+                } else {
+                    errorMessage ?: stringResource(R.string.unknown_error)
+                }
                 Text(
-                    text = errorMessage ?: "Unknown error",
+                    text = displayError,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(16.dp)
@@ -115,7 +124,7 @@ fun VideoListScreen(
         } else if (videos.isEmpty() && prompt.isNotBlank()) {
             item {
                 Text(
-                    text = "No videos found",
+                    text = stringResource(R.string.no_videos_found),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(16.dp)

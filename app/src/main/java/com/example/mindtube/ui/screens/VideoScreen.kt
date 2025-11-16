@@ -40,9 +40,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.mindtube.R
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -87,7 +89,7 @@ fun VideoScreen(
             SearchState.videoDetailsCache[videoId] = videoDetails
             video = videoDetails.toVideoCardItem()
         } catch (e: Exception) {
-            errorMessage = "Failed to load video: ${e.message}"
+            errorMessage = "Failed to load video: ${e.message ?: ""}"
             Log.e("VideoScreen", "Error loading video", e)
         } finally {
             isLoading = false
@@ -109,8 +111,14 @@ fun VideoScreen(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
+            val displayError = if (errorMessage?.startsWith("Failed to load video:") == true) {
+                val errorDetail = errorMessage?.substringAfter("Failed to load video: ") ?: ""
+                stringResource(R.string.failed_to_load_video, errorDetail)
+            } else {
+                errorMessage ?: stringResource(R.string.video_not_found)
+            }
             Text(
-                text = errorMessage ?: "Video not found",
+                text = displayError,
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -155,7 +163,7 @@ fun VideoScreen(
             ) {
                 AsyncImage(
                     model = videoItem.author.thumbnail.url,
-                    contentDescription = "Channel: ${videoItem.author.author}",
+                    contentDescription = stringResource(R.string.channel, videoItem.author.author),
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape),
@@ -191,7 +199,7 @@ fun VideoScreen(
                 )
 
                 Text(
-                    text = "Description",
+                    text = stringResource(R.string.description),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,

@@ -17,7 +17,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
+import com.example.mindtube.R
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.ui.screens.formatViewCount
 import java.util.concurrent.TimeUnit
@@ -50,7 +53,7 @@ fun VideoCard(
             ) {
                 AsyncImage(
                     model = video.thumbnail.url,
-                    contentDescription = "Video thumbnail: ${video.title}",
+                    contentDescription = stringResource(R.string.video_thumbnail, video.title),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -65,7 +68,7 @@ fun VideoCard(
                 if (video.author != null) {
                     AsyncImage(
                         model = video.author.thumbnail.url,
-                        contentDescription = "Channel: ${video.author.author}",
+                        contentDescription = stringResource(R.string.channel, video.author.author),
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape),
@@ -105,7 +108,7 @@ fun VideoCard(
 
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    val channelName = video.author?.author ?: "Unknown Channel"
+                    val channelName = video.author?.author ?: stringResource(R.string.unknown_channel)
                     val views = formatViewCount(video.viewCount)
                     val publishedText = formatPublishedDate(video.published)
 
@@ -120,6 +123,7 @@ fun VideoCard(
     }
 }
 
+@Composable
 fun formatPublishedDate(publishedTimestamp: Long): String {
     val nowSeconds = System.currentTimeMillis() / 1000
     val diffSeconds = nowSeconds - publishedTimestamp
@@ -132,12 +136,30 @@ fun formatPublishedDate(publishedTimestamp: Long): String {
     val years = days / 365
     
     return when {
-        diffSeconds < 60 -> "just now"
-        minutes < 60 -> "$minutes ${if (minutes == 1L) "minute" else "minutes"} ago"
-        hours < 24 -> "$hours ${if (hours == 1L) "hour" else "hours"} ago"
-        days < 7 -> "$days ${if (days == 1L) "day" else "days"} ago"
-        weeks < 4 -> "$weeks ${if (weeks == 1L) "week" else "weeks"} ago"
-        months < 12 -> "$months ${if (months == 1L) "month" else "months"} ago"
-        else -> "$years ${if (years == 1L) "year" else "years"} ago"
+        diffSeconds < 60 -> stringResource(R.string.just_now)
+        minutes < 60 -> if (minutes == 1L) 
+            stringResource(R.string.minute_ago, minutes.toInt())
+        else 
+            stringResource(R.string.minutes_ago, minutes.toInt())
+        hours < 24 -> if (hours == 1L)
+            stringResource(R.string.hour_ago, hours.toInt())
+        else
+            stringResource(R.string.hours_ago, hours.toInt())
+        days < 7 -> if (days == 1L)
+            stringResource(R.string.day_ago, days.toInt())
+        else
+            stringResource(R.string.days_ago, days.toInt())
+        weeks < 4 -> if (weeks == 1L)
+            stringResource(R.string.week_ago, weeks.toInt())
+        else
+            stringResource(R.string.weeks_ago, weeks.toInt())
+        months < 12 -> if (months == 1L)
+            stringResource(R.string.month_ago, months.toInt())
+        else
+            stringResource(R.string.months_ago, months.toInt())
+        else -> if (years == 1L)
+            stringResource(R.string.year_ago, years.toInt())
+        else
+            stringResource(R.string.years_ago, years.toInt())
     }
 }
