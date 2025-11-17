@@ -58,6 +58,10 @@ import com.example.mindtube.ui.screens.VideoScreen
 import com.example.mindtube.ui.state.SearchState
 import com.example.mindtube.ui.theme.MindTubeTheme
 import com.example.mindtube.sensor.rememberLightSensorState
+import com.example.mindtube.ui.screens.YouTubePlayerKotlin
+import com.example.mindtube.ui.screens.YouTubePlayerWeb3
+import com.example.mindtube.ui.screens.YouTubePlayerWeb5
+import com.example.mindtube.ui.screens.YoutubePlayerWeb4
 
 @ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
@@ -151,7 +155,7 @@ fun MainScreen() {
             ) { backStackEntry ->
                 val videoId = backStackEntry.arguments?.getString("videoId") ?: ""
                 VideoScreen(
-                    videoId = videoId,
+                    videoId,
                     modifier = Modifier.padding(it)
                 )
             }
