@@ -1,9 +1,13 @@
 package com.example.mindtube.ui.screens
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.util.Log
+import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -57,9 +61,6 @@ import com.example.mindtube.network.api.toVideoCardItem
 import com.example.mindtube.ui.components.formatPublishedDate
 import com.example.mindtube.ui.screens.formatViewCount
 import com.example.mindtube.ui.state.SearchState
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -137,7 +138,7 @@ fun VideoScreen(
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
 
-            YouTubeWebPlayer2(videoId, modifier.fillMaxSize())
+            YoutubePlayerWeb4(videoId)
         }
 
 
@@ -217,119 +218,15 @@ fun VideoScreen(
     }
 }
 
-/**
- * A reusable Jetpack Compose wrapper for the Android YouTube Player.
- * * Features:
- * - Automatically handles Lifecycle (pauses when app backgrounded).
- * - clean state management.
- * - Rounded corners for aesthetics.
- */
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun YouTubePlayerScreen(
-    videoId: String,
+fun YoutubePlayerWeb4(
+    videoId: String, // e.g., "JfinxytTYFQ"
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // We keep track of the initialization state to prevent reloading on recompositions
-    var isPlayerReady by remember { mutableStateOf(false) }
-
-    // Create the YouTubePlayerView programmatically
-    val youTubePlayerView = remember {
-        YouTubePlayerView(context).apply {
-            // Add the lifecycle observer to automatically handle pause/resume
-            lifecycleOwner.lifecycle.addObserver(this)
-
-            addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-                override fun onReady(youTubePlayer: YouTubePlayer) {
-                    isPlayerReady = true
-                    // loadVideo loads and plays.
-                    // cueVideo just loads the thumbnail and waits for user input.
-                    youTubePlayer.loadVideo(videoId, 0f)
-                }
-            })
-        }
-    }
-
-    // Ensure we clean up the lifecycle observer when this composable is removed
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_DESTROY) {
-                // The library handles release() internally if the lifecycle is observed,
-                // but explicit cleanup is good practice.
-                youTubePlayerView.release()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            // If the View is detached from the composition, we release it
-            youTubePlayerView.release()
-        }
-    }
-
-    // Render the View
-    AndroidView(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-            .clip(RoundedCornerShape(16.dp)), // Adds nice rounded corners
-        factory = { youTubePlayerView }
-    )
-}
-
-
-val html = """
-    <!DOCTYPE html>
-    <html>
-    <body style="margin:0; padding:0; background:black;">
-
-    <div id="player"></div>
-
-    <script>
-        var tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        var firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        var player;
-
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('player', {
-                height: '100%',
-                width: '100%',
-                videoId: '%VIDEO_ID%',
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 1,
-                    'modestbranding': 1,
-                    'playsinline': 1
-                },
-                events: {
-                    'onReady': onPlayerReady
-                }
-            });
-        }
-
-        function onPlayerReady(event) {
-            // Player is ready
-        }
-    </script>
-    </body>
-    </html>
-""".trimIndent()
-
-
-@Composable
-fun YouTubeWebPlayer(
-    videoId: String,
-    modifier: Modifier = Modifier
-) {
-    val htmlContent = remember(videoId) {
-        html.replace("%VIDEO_ID%", videoId)
-    }
+    val html = """<iframe width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    """.trimIndent()
 
     AndroidView(
         factory = { context ->
@@ -338,83 +235,23 @@ fun YouTubeWebPlayer(
                 settings.domStorageEnabled = true
                 settings.loadsImagesAutomatically = true
                 settings.mediaPlaybackRequiresUserGesture = false
+//                settings.loadWithOverviewMode = true
+//                settings.useWideViewPort = true
 
                 webChromeClient = WebChromeClient()
                 webViewClient = WebViewClient()
 
                 loadDataWithBaseURL(
-                    "https://www.youtube.com",
-                    htmlContent,
+                    "https://www.make.com",
+                    html,
                     "text/html",
-                    "UTF-8",
+                    "utf-8",
                     null
                 )
             }
-        }
-    )
-}
-
-
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-fun YouTubeWebPlayer2(
-    videoId: String,
-    modifier: Modifier = Modifier
-) {
-    val embedUrl = "https://inv.perditum.com/embed/${videoId}"
-//    val embedUrl = "https://www.youtube.com/embed/${videoId}"
-
-    Log.d("VideoScreen", "Loading video: $embedUrl")
-
-    AndroidView(
-        factory = { context ->
-            WebView(context).apply {
-                webChromeClient = WebChromeClient()
-                webViewClient = object : WebViewClient() {
-                    override fun shouldOverrideUrlLoading(
-                        view: WebView?,
-                        url: String?
-                    ): Boolean {
-                        return false
-                    }
-
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        super.onPageFinished(view, url)
-                        Log.d("VideoScreen", "Page finished loading: $url")
-                    }
-
-                    override fun onReceivedError(
-                        view: WebView?,
-                        errorCode: Int,
-                        description: String?,
-                        failingUrl: String?
-                    ) {
-                        super.onReceivedError(view, errorCode, description, failingUrl)
-                        Log.e("VideoScreen", "WebView error: $errorCode - $description - $failingUrl")
-                    }
-                }
-                settings.apply {
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
-                    setSupportZoom(false)
-                    builtInZoomControls = false
-                    displayZoomControls = false
-                    loadWithOverviewMode = true
-                    useWideViewPort = true
-                    mediaPlaybackRequiresUserGesture = false
-                    allowFileAccess = true
-                    allowContentAccess = true
-                    mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                    javaScriptCanOpenWindowsAutomatically = true
-                    setSupportMultipleWindows(false)
-                    loadsImagesAutomatically = true
-                    blockNetworkImage = false
-                    blockNetworkLoads = false
-                }
-                loadUrl(embedUrl)
-            }
         },
-        modifier = modifier.fillMaxSize()
+        modifier=modifier
     )
 }
+
 
