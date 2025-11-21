@@ -68,9 +68,10 @@ import kotlinx.coroutines.withContext
 @Composable
 fun VideoScreen(
     videoId: String,
+    fallbackVideoItem: VideoItem? = null,
     modifier: Modifier = Modifier
 ) {
-    var video by remember(videoId) { mutableStateOf<VideoItem?>(null) }
+    var video by remember(videoId) { mutableStateOf<VideoItem?>(fallbackVideoItem) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -92,12 +93,16 @@ fun VideoScreen(
         } catch (e: Exception) {
             errorMessage = "Failed to load video: ${e.message ?: ""}"
             Log.e("VideoScreen", "Error loading video", e)
+            if (video == null && fallbackVideoItem != null) {
+                video = fallbackVideoItem
+                errorMessage = null
+            }
         } finally {
             isLoading = false
         }
     }
 
-    if (isLoading) {
+    if (isLoading && video == null) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -107,7 +112,7 @@ fun VideoScreen(
         return
     }
 
-    if (errorMessage != null || video == null) {
+    if (video == null) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center

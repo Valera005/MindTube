@@ -54,6 +54,7 @@ import com.example.mindtube.ui.screens.HomeScreen
 import com.example.mindtube.ui.screens.ProfileScreen
 import com.example.mindtube.ui.screens.SavedScreen
 import com.example.mindtube.ui.screens.VideoListScreen
+import com.example.mindtube.model.VideoItem
 import com.example.mindtube.ui.screens.VideoScreen
 import com.example.mindtube.ui.state.SearchState
 import com.example.mindtube.ui.theme.MindTubeTheme
@@ -134,6 +135,7 @@ fun MainScreen() {
                 VideoListScreen(
                     prompt = prompt,
                     onVideoClick = { video ->
+                        SearchState.selectedVideo = video
                         navController.navigate(Screen.Video.createRoute(video.videoId))
                     },
                     onSearchAction = { newPrompt ->
@@ -149,8 +151,10 @@ fun MainScreen() {
                 arguments = listOf(navArgument("videoId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val videoId = backStackEntry.arguments?.getString("videoId") ?: ""
+                val fallbackVideo = SearchState.selectedVideo
                 VideoScreen(
-                    videoId,
+                    videoId = videoId,
+                    fallbackVideoItem = fallbackVideo,
                     modifier = Modifier.padding(it)
                 )
             }
