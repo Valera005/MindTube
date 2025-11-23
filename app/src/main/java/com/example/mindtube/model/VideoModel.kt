@@ -9,6 +9,7 @@ data class VideoItem(
     val published: Long,
     val author: AuthorItem,
     val description: String?,
+    val lengthSeconds: Int,
 )
 
 data class AuthorItem(

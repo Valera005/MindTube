@@ -24,6 +24,7 @@ import com.example.mindtube.R
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.ui.screens.formatViewCount
 import java.util.concurrent.TimeUnit
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun VideoCard(
@@ -57,6 +58,24 @@ fun VideoCard(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
+                
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(8.dp)
+                        .background(
+                            Color.Black.copy(alpha = 0.7f),
+                            shape = RoundedCornerShape(4.dp)
+                        )
+                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = formatVideoLength(video.lengthSeconds),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
             Row(
@@ -121,6 +140,13 @@ fun VideoCard(
             }
         }
     }
+}
+
+@Composable
+fun formatVideoLength(lengthSeconds: Int): String {
+    val minutes = lengthSeconds / 60
+    val seconds = lengthSeconds % 60
+    return String.format("%d:%02d", minutes, seconds)
 }
 
 @Composable

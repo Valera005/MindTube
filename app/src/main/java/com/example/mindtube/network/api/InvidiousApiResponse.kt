@@ -68,6 +68,7 @@ fun VideoSearchResult.toVideoCardItem(): VideoItem {
         author = authorItem,
         thumbnail = thumbnail!!,
         description = description,
+        lengthSeconds = lengthSeconds,
     )
 }
 
