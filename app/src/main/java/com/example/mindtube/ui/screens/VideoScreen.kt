@@ -140,7 +140,7 @@ fun VideoScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.background)
         ) {
 
             YoutubePlayerWeb4(videoId)
@@ -229,13 +229,18 @@ fun YoutubePlayerWeb4(
     videoId: String, // e.g., "JfinxytTYFQ"
     modifier: Modifier = Modifier
 ) {
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val rgb = (backgroundColor.value.toInt() and 0x00FFFFFF)
+    val backgroundColorHex = String.format("#%06X", rgb)
 
-    val html = """<iframe width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    val html = """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
 
     AndroidView(
         factory = { context ->
             WebView(context).apply {
+                setBackgroundColor(android.graphics.Color.parseColor(backgroundColorHex))
+                
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.loadsImagesAutomatically = true
@@ -255,7 +260,7 @@ fun YoutubePlayerWeb4(
                 )
             }
         },
-        modifier=modifier
+        modifier=modifier.background(MaterialTheme.colorScheme.background).fillMaxSize()
     )
 }
 
