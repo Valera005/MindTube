@@ -5,12 +5,15 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -232,36 +236,110 @@ fun YoutubePlayerWeb4(
     val backgroundColor = MaterialTheme.colorScheme.background
     val rgb = (backgroundColor.value.toInt() and 0x00FFFFFF)
     val backgroundColorHex = String.format("#%06X", rgb)
+    
+    val context = LocalContext.current
+    val view = LocalView.current
+    val window = (context as? ComponentActivity)?.window
+    var fullscreenView: View? by remember { mutableStateOf(null) }
+    var customViewCallback: WebChromeClient.CustomViewCallback? by remember { mutableStateOf(null) }
+    var isFullscreen by remember { mutableStateOf(false) }
 
     val html = """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
 
-    AndroidView(
-        factory = { context ->
-            WebView(context).apply {
-                setBackgroundColor(android.graphics.Color.parseColor(backgroundColorHex))
-                
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.loadsImagesAutomatically = true
-                settings.mediaPlaybackRequiresUserGesture = false
-//                settings.loadWithOverviewMode = true
-//                settings.useWideViewPort = true
-
-                webChromeClient = WebChromeClient()
-                webViewClient = WebViewClient()
-
-                loadDataWithBaseURL(
-                    "https://www.make.com",
-                    html,
-                    "text/html",
-                    "utf-8",
-                    null
-                )
+    DisposableEffect(isFullscreen) {
+        window?.let { w ->
+            val insetsController = WindowInsetsControllerCompat(w, view)
+            if (isFullscreen) {
+                insetsController.hide(WindowInsetsCompat.Type.systemBars())
+                insetsController.systemBarsBehavior = 
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            } else {
+                insetsController.show(WindowInsetsCompat.Type.systemBars())
+                w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
             }
-        },
-        modifier=modifier.background(MaterialTheme.colorScheme.background).fillMaxSize()
-    )
+        }
+        onDispose { }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (isFullscreen) {
+                fullscreenView?.let { view ->
+                    val decorView = window?.decorView as? ViewGroup
+                    decorView?.removeView(view)
+                }
+                customViewCallback?.onCustomViewHidden()
+                fullscreenView = null
+                customViewCallback = null
+                window?.let { w ->
+                    val insetsController = WindowInsetsControllerCompat(w, view)
+                    insetsController.show(WindowInsetsCompat.Type.systemBars())
+                    w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                }
+            }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AndroidView(
+            factory = { ctx ->
+                val webView = WebView(ctx).apply {
+                    setBackgroundColor(android.graphics.Color.parseColor(backgroundColorHex))
+                    
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.loadsImagesAutomatically = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+//                    settings.loadWithOverviewMode = true
+//                    settings.useWideViewPort = true
+
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                            if (view != null && callback != null) {
+                                fullscreenView = view
+                                customViewCallback = callback
+                                isFullscreen = true
+                                
+                                val decorView = window?.decorView as? ViewGroup
+                                decorView?.addView(
+                                    view,
+                                    FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT
+                                    )
+                                )
+                            }
+                        }
+
+                        override fun onHideCustomView() {
+                            fullscreenView?.let { view ->
+                                val decorView = window?.decorView as? ViewGroup
+                                decorView?.removeView(view)
+                                customViewCallback?.onCustomViewHidden()
+                                fullscreenView = null
+                                customViewCallback = null
+                                isFullscreen = false
+                            }
+                        }
+                    }
+                    
+                    webViewClient = WebViewClient()
+
+                    loadDataWithBaseURL(
+                        "https://www.make.com",
+                        html,
+                        "text/html",
+                        "utf-8",
+                        null
+                    )
+                }
+                webView
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+    }
 }
 
 
