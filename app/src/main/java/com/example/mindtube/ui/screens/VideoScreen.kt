@@ -136,92 +136,189 @@ fun VideoScreen(
     }
 
     val videoItem = video!!
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    Column(
-        modifier = modifier.fillMaxSize()
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .background(MaterialTheme.colorScheme.background)
+    if (isLandscape) {
+        Row(
+            modifier = modifier.fillMaxSize()
         ) {
-
-            YoutubePlayerWeb4(videoId)
-        }
-
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
-        ) {
-            Text(
-                text = videoItem.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(MaterialTheme.colorScheme.background)
             ) {
-                AsyncImage(
-                    model = videoItem.author.thumbnail.url,
-                    contentDescription = stringResource(R.string.channel, videoItem.author.author),
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+            }
+
+            Column(
+                modifier = Modifier
+                    .width(320.dp)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = videoItem.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = 12.dp)
                 )
 
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = videoItem.author.author,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AsyncImage(
+                        model = videoItem.author.thumbnail.url,
+                        contentDescription = stringResource(
+                            R.string.channel,
+                            videoItem.author.author
+                        ),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
                     )
 
-                    val views = formatViewCount(videoItem.viewCount)
-                    val publishedText = formatPublishedDate(videoItem.published)
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = videoItem.author.author,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        val views = formatViewCount(videoItem.viewCount)
+                        val publishedText = formatPublishedDate(videoItem.published)
+
+                        Text(
+                            text = "$views • $publishedText",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+
+                if (!videoItem.description.isNullOrBlank()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = DividerDefaults.Thickness,
+                        color = DividerDefaults.color
+                    )
 
                     Text(
-                        text = "$views • $publishedText",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        text = stringResource(R.string.description),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    Text(
+                        text = videoItem.description ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
                     )
                 }
             }
+        }
+    } else {
+        Column(
+            modifier = modifier.fillMaxSize()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+            }
 
-            if (!videoItem.description.isNullOrBlank()) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    thickness = DividerDefaults.Thickness,
-                    color = DividerDefaults.color
-                )
-
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.description),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    text = videoItem.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 12.dp)
                 )
 
-                Text(
-                    text = videoItem.description ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AsyncImage(
+                        model = videoItem.author.thumbnail.url,
+                        contentDescription = stringResource(
+                            R.string.channel,
+                            videoItem.author.author
+                        ),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = videoItem.author.author,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        val views = formatViewCount(videoItem.viewCount)
+                        val publishedText = formatPublishedDate(videoItem.published)
+
+                        Text(
+                            text = "$views • $publishedText",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        )
+                    }
+                }
+
+                if (!videoItem.description.isNullOrBlank()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = DividerDefaults.Thickness,
+                        color = DividerDefaults.color
+                    )
+
+                    Text(
+                        text = stringResource(R.string.description),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    Text(
+                        text = videoItem.description ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                    )
+                }
             }
         }
     }
@@ -236,7 +333,7 @@ fun YoutubePlayerWeb4(
     val backgroundColor = MaterialTheme.colorScheme.background
     val rgb = (backgroundColor.value.toInt() and 0x00FFFFFF)
     val backgroundColorHex = String.format("#%06X", rgb)
-    
+
     val context = LocalContext.current
     val view = LocalView.current
     val window = (context as? ComponentActivity)?.window
@@ -244,7 +341,8 @@ fun YoutubePlayerWeb4(
     var customViewCallback: WebChromeClient.CustomViewCallback? by remember { mutableStateOf(null) }
     var isFullscreen by remember { mutableStateOf(false) }
 
-    val html = """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    val html =
+        """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
 
     DisposableEffect(isFullscreen) {
@@ -252,7 +350,7 @@ fun YoutubePlayerWeb4(
             val insetsController = WindowInsetsControllerCompat(w, view)
             if (isFullscreen) {
                 insetsController.hide(WindowInsetsCompat.Type.systemBars())
-                insetsController.systemBarsBehavior = 
+                insetsController.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
             } else {
@@ -287,7 +385,7 @@ fun YoutubePlayerWeb4(
             factory = { ctx ->
                 val webView = WebView(ctx).apply {
                     setBackgroundColor(android.graphics.Color.parseColor(backgroundColorHex))
-                    
+
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.loadsImagesAutomatically = true
@@ -301,7 +399,7 @@ fun YoutubePlayerWeb4(
                                 fullscreenView = view
                                 customViewCallback = callback
                                 isFullscreen = true
-                                
+
                                 val decorView = window?.decorView as? ViewGroup
                                 decorView?.addView(
                                     view,
@@ -324,7 +422,7 @@ fun YoutubePlayerWeb4(
                             }
                         }
                     }
-                    
+
                     webViewClient = WebViewClient()
 
                     loadDataWithBaseURL(
