@@ -45,4 +45,18 @@
     <string name="years_ago">%1$d years ago</string>
     
     <string name="saved_videos_screen">Saved videos screen</string>
+
+    <string name="login">Log In</string>
+    <string name="register">Register</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="logout">Log Out</string>
+    <string name="welcome_user">Welcome, %1$s</string>
+    <string name="fill_all_fields">Please fill all fields</string>
+    <string name="passwords_not_match">Passwords do not match</string>
+    <string name="invalid_credentials">Invalid username or password</string>
+    <string name="username_taken">Username is already taken</string>
+    <string name="no_account_register">Don\'t have an account? Register</string>
+    <string name="have_account_login">Already have an account? Log In</string>
 </resources>

@@ -45,5 +45,19 @@
     <string name="years_ago">%1$d років тому</string>
     
     <string name="saved_videos_screen">Екран збережених відео</string>
+
+    <string name="login">Увійти</string>
+    <string name="register">Реєстрація</string>
+    <string name="username">Ім\'я користувача</string>
+    <string name="password">Пароль</string>
+    <string name="confirm_password">Підтвердіть пароль</string>
+    <string name="logout">Вийти</string>
+    <string name="welcome_user">Вітаємо, %1$s</string>
+    <string name="fill_all_fields">Будь ласка, заповніть усі поля</string>
+    <string name="passwords_not_match">Паролі не співпадають</string>
+    <string name="invalid_credentials">Невірне ім\'я користувача або пароль</string>
+    <string name="username_taken">Це ім\'я користувача вже зайнято</string>
+    <string name="no_account_register">Немає акаунту? Зареєструватися</string>
+    <string name="have_account_login">Вже є акаунт? Увійти</string>
 </resources>
 

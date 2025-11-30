@@ -59,6 +59,7 @@ import com.example.mindtube.ui.screens.VideoScreen
 import com.example.mindtube.ui.state.SearchState
 import com.example.mindtube.ui.theme.MindTubeTheme
 import com.example.mindtube.sensor.rememberLightSensorState
+import com.example.mindtube.data.database.UserEntity
 @ExperimentalMaterial3Api
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
 @ExperimentalMaterial3Api
 fun MainScreen() {
     val navController = rememberNavController()
+    var currentUser by remember { mutableStateOf<UserEntity?>(null) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -120,7 +122,17 @@ fun MainScreen() {
                 )
             }
             composable(Screen.Saved.route) { SavedScreen() }
-            composable(Screen.Profile.route) { ProfileScreen() }
+            composable(Screen.Profile.route) {
+                ProfileScreen(
+                    currentUser = currentUser,
+                    onLoginSuccess = { user ->
+                        currentUser = user
+                    },
+                    onLogout = {
+                        currentUser = null
+                    }
+                )
+            }
 
             // Add the new destination for the Video List
             composable(
