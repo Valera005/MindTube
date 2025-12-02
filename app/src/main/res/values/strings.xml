@@ -59,4 +59,8 @@
     <string name="username_taken">Username is already taken</string>
     <string name="no_account_register">Don\'t have an account? Register</string>
     <string name="have_account_login">Already have an account? Log In</string>
+    <string name="save_video">Save video</string>
+    <string name="unsave_video">Remove from saved</string>
+    <string name="no_saved_videos">No saved videos</string>
+    <string name="login_to_save">Log in to save videos</string>
 </resources>

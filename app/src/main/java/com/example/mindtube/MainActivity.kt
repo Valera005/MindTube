@@ -121,7 +121,14 @@ fun MainScreen() {
                     }
                 )
             }
-            composable(Screen.Saved.route) { SavedScreen() }
+            composable(Screen.Saved.route) {
+                SavedScreen(
+                    userId = currentUser?.id,
+                    onVideoClick = { videoId ->
+                        navController.navigate(Screen.Video.createRoute(videoId))
+                    }
+                )
+            }
             composable(Screen.Profile.route) {
                 ProfileScreen(
                     currentUser = currentUser,
@@ -154,7 +161,8 @@ fun MainScreen() {
                         SearchState.lastSearchQuery = newPrompt
                         navController.navigate(Screen.VideoList.createRoute(newPrompt))
                     },
-                    paddingValues = it
+                    paddingValues = it,
+                    userId = currentUser?.id
                 )
             }
 

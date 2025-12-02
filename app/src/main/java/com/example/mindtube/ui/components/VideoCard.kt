@@ -5,11 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,16 +29,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import com.example.mindtube.R
+import com.example.mindtube.data.database.VideoRepository
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.ui.screens.formatViewCount
 import java.util.concurrent.TimeUnit
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
 
 @Composable
 fun VideoCard(
     video: VideoItem,
-    onVideoClick: (String) -> Unit
+    onVideoClick: (String) -> Unit,
+    userId: Long? = null
 ) {
+    val context = LocalContext.current
+    val repository = VideoRepository.getInstance(context)
+    val scope = rememberCoroutineScope()
+
+    val isSaved by if (userId != null) {
+        repository.isVideoSaved(userId, video.videoId).collectAsState(initial = false)
+    } else {
+        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -136,6 +157,26 @@ fun VideoCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
+                }
+
+                if (userId != null) {
+                    IconButton(
+                        onClick = {
+                            scope.launch {
+                                if (isSaved) {
+                                    repository.unsaveVideo(userId, video.videoId)
+                                } else {
+                                    repository.saveVideo(userId, video)
+                                }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                            contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
+                            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

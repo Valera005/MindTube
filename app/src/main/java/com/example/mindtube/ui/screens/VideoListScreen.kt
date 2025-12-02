@@ -50,6 +50,7 @@ fun VideoListScreen(
     onSearchAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues = PaddingValues(0.dp),
+    userId: Long? = null
 ) {
     var videos by remember(prompt) { mutableStateOf<List<VideoSearchResult>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
@@ -138,7 +139,8 @@ fun VideoListScreen(
                 video = videoItem,
                 onVideoClick = {
                     onVideoClick(videoItem)
-                }
+                },
+                userId = userId
             )
             Spacer(modifier = Modifier.height(16.dp))
         }

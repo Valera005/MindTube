@@ -59,5 +59,9 @@
     <string name="username_taken">Це ім\'я користувача вже зайнято</string>
     <string name="no_account_register">Немає акаунту? Зареєструватися</string>
     <string name="have_account_login">Вже є акаунт? Увійти</string>
+    <string name="save_video">Зберегти відео</string>
+    <string name="unsave_video">Видалити зі збережених</string>
+    <string name="no_saved_videos">Немає збережених відео</string>
+    <string name="login_to_save">Увійдіть, щоб зберігати відео</string>
 </resources>
 
