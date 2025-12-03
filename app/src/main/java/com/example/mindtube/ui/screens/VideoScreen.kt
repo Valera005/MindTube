@@ -152,7 +152,7 @@ fun VideoScreen(
     val isSaved by if (userId != null) {
         repository.isVideoSaved(userId, videoItem.videoId).collectAsState(initial = false)
     } else {
-        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        remember { mutableStateOf(false) }
     }
 
     if (isLandscape) {

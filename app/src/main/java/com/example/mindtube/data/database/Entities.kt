@@ -125,3 +125,38 @@ data class SavedVideoWithDetails(
     )
     val video: VideoItemEntity
 )
+
+@Entity(
+    tableName = "watch_history",
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = VideoItemEntity::class,
+            parentColumns = ["videoId"],
+            childColumns = ["videoId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("userId"), Index("videoId")]
+)
+data class WatchHistoryEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val userId: Long,
+    val videoId: String,
+    val watchedAt: Long
+)
+
+data class WatchHistoryWithDetails(
+    @Embedded val watchHistory: WatchHistoryEntity,
+    @Relation(
+        parentColumn = "videoId",
+        entityColumn = "videoId"
+    )
+    val video: VideoItemEntity
+)

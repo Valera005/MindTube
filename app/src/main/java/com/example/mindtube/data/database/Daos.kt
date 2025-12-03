@@ -58,3 +58,23 @@ interface SavedVideoDao {
     @Query("DELETE FROM saved_videos WHERE userId = :userId")
     suspend fun deleteAllSavedVideosForUser(userId: Long)
 }
+
+@Dao
+interface WatchHistoryDao {
+    @Transaction
+    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY watchedAt DESC LIMIT :limit")
+    suspend fun getRecentWatchHistory(userId: Long, limit: Int = 3): List<WatchHistoryWithDetails>
+
+    @Transaction
+    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY watchedAt DESC")
+    fun getWatchHistoryForUser(userId: Long): Flow<List<WatchHistoryWithDetails>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWatchHistory(watchHistory: WatchHistoryEntity)
+
+    @Query("DELETE FROM watch_history WHERE userId = :userId AND videoId = :videoId")
+    suspend fun deleteWatchHistory(userId: Long, videoId: String)
+
+    @Query("DELETE FROM watch_history WHERE userId = :userId")
+    suspend fun deleteAllWatchHistoryForUser(userId: Long)
+}
