@@ -68,6 +68,7 @@ import com.example.mindtube.data.database.VideoRepository
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.network.RetrofitClient
 import com.example.mindtube.network.api.toVideoCardItem
+import com.example.mindtube.sensor.rememberAccelerometerState
 import com.example.mindtube.ui.components.formatPublishedDate
 import com.example.mindtube.ui.screens.formatViewCount
 import com.example.mindtube.ui.state.SearchState
@@ -179,6 +180,7 @@ fun VideoScreen(
     val videoItem = video!!
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isFaceDown = rememberAccelerometerState()
     
     val isSaved by if (userId != null) {
         repository.isVideoSaved(userId, videoItem.videoId).collectAsState(initial = false)
@@ -196,7 +198,7 @@ fun VideoScreen(
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize(), isFaceDown = isFaceDown)
             }
 
             Column(
@@ -326,7 +328,7 @@ fun VideoScreen(
                     .aspectRatio(16f / 9f)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize(), isFaceDown = isFaceDown)
             }
 
             Column(
@@ -453,7 +455,8 @@ fun VideoScreen(
 @Composable
 fun YoutubePlayerWeb4(
     videoId: String, // e.g., "JfinxytTYFQ"
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFaceDown: Boolean = false
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val rgb = (backgroundColor.value.toInt() and 0x00FFFFFF)
@@ -465,10 +468,31 @@ fun YoutubePlayerWeb4(
     var fullscreenView: View? by remember { mutableStateOf(null) }
     var customViewCallback: WebChromeClient.CustomViewCallback? by remember { mutableStateOf(null) }
     var isFullscreen by remember { mutableStateOf(false) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     val html =
-        """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        """<iframe id="youtube-player" style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId?enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
+
+    // Pause video when face down is detected
+    LaunchedEffect(isFaceDown) {
+        if (isFaceDown && webViewRef != null) {
+            val pauseScript = """
+                (function() {
+                    try {
+                        var iframe = document.getElementById('youtube-player');
+                        if (iframe && iframe.contentWindow) {
+                            iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
+                        }
+                    } catch(e) {
+                        console.error('Error pausing video:', e);
+                    }
+                })();
+            """.trimIndent()
+            webViewRef?.evaluateJavascript(pauseScript, null)
+            Log.d("YoutubePlayerWeb4", "Paused video due to face down detection")
+        }
+    }
 
     DisposableEffect(isFullscreen) {
         window?.let { w ->
@@ -517,6 +541,8 @@ fun YoutubePlayerWeb4(
                     settings.mediaPlaybackRequiresUserGesture = false
 //                    settings.loadWithOverviewMode = true
 //                    settings.useWideViewPort = true
+
+                    webViewRef = this
 
                     webChromeClient = object : WebChromeClient() {
                         override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
