@@ -1,17 +1,29 @@
 package com.example.mindtube.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,27 +45,37 @@ import androidx.compose.ui.unit.dp
 import com.example.mindtube.R
 import com.example.mindtube.data.database.UserEntity
 import com.example.mindtube.data.database.VideoRepository
+import com.example.mindtube.data.database.WatchHistoryWithDetails
+import com.example.mindtube.ui.components.VideoCard
 import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
     currentUser: UserEntity?,
     onLoginSuccess: (UserEntity) -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    paddingValues: PaddingValues = PaddingValues(0.dp),
+    onVideoClick: (String) -> Unit = {}
 ) {
     if (currentUser != null) {
         LoggedInView(
             user = currentUser,
-            onLogout = onLogout
+            onLogout = onLogout,
+            paddingValues = paddingValues,
+            onVideoClick = onVideoClick
         )
     } else {
-        AuthView(onLoginSuccess = onLoginSuccess)
+        AuthView(
+            onLoginSuccess = onLoginSuccess,
+            paddingValues = paddingValues
+        )
     }
 }
 
 @Composable
 fun AuthView(
-    onLoginSuccess: (UserEntity) -> Unit
+    onLoginSuccess: (UserEntity) -> Unit,
+    paddingValues: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
     val repository = remember { VideoRepository.getInstance(context) }
@@ -68,7 +90,7 @@ fun AuthView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 100.dp, bottom = 80.dp),
+            .padding(paddingValues),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -175,7 +197,9 @@ fun AuthView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary)
             ) {
                 Text(
                     text = stringResource(if (isLoginMode) R.string.login else R.string.register),
@@ -196,7 +220,7 @@ fun AuthView(
                         if (isLoginMode) R.string.no_account_register
                         else R.string.have_account_login
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
         }
@@ -206,45 +230,129 @@ fun AuthView(
 @Composable
 fun LoggedInView(
     user: UserEntity,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    paddingValues: PaddingValues = PaddingValues(0.dp),
+    onVideoClick: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val repository = remember { VideoRepository.getInstance(context) }
+    val scope = rememberCoroutineScope()
+    
+    var isVideosExpanded by remember { mutableStateOf(false) }
+    var watchHistory by remember { mutableStateOf<List<WatchHistoryWithDetails>>(emptyList()) }
+    
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 100.dp, bottom = 80.dp),
-        contentAlignment = Alignment.Center
+            .padding(paddingValues)
+            .padding(bottom = 16.dp),
+        contentAlignment = Alignment.TopCenter
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Text(
-                text = stringResource(R.string.welcome_user, user.username),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = onLogout,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                ),
-                shape = RoundedCornerShape(12.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.logout),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    text = user.username,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
+
+                Button(
+                    onClick = onLogout,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.logout),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+            
+            // Videos collapsible section
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                isVideosExpanded = !isVideosExpanded
+                                if (isVideosExpanded && watchHistory.isEmpty()) {
+                                    scope.launch {
+                                        watchHistory = repository.getRecentWatchHistory(user.id, 3)
+                                    }
+                                }
+                            }
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.watch_history),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        
+                        Icon(
+                            imageVector = if (isVideosExpanded) Icons.Default.ArrowDropDown else Icons.Default.ArrowForward,
+                            contentDescription = if (isVideosExpanded) "Collapse" else "Expand",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    
+                    if (isVideosExpanded) {
+                        if (watchHistory.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.no_watch_history),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                watchHistory.forEach { historyItem ->
+                                    val videoItem = historyItem.video.toVideoItem()
+                                    VideoCard(
+                                        video = videoItem,
+                                        onVideoClick = onVideoClick,
+                                        userId = user.id
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

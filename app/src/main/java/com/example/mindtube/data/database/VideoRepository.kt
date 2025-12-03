@@ -1,6 +1,7 @@
 package com.example.mindtube.data.database
 
 import android.content.Context
+import android.util.Log
 import com.example.mindtube.model.VideoItem
 import kotlinx.coroutines.flow.Flow
 
@@ -9,6 +10,7 @@ class VideoRepository private constructor(context: Context) {
     private val userDao = database.userDao()
     private val videoItemDao = database.videoItemDao()
     private val savedVideoDao = database.savedVideoDao()
+    private val watchHistoryDao = database.watchHistoryDao()
 
     suspend fun login(username: String, password: String): UserEntity? {
         return userDao.login(username, password)
@@ -57,6 +59,25 @@ class VideoRepository private constructor(context: Context) {
 
     suspend fun deleteAllSavedVideosForUser(userId: Long) {
         savedVideoDao.deleteAllSavedVideosForUser(userId)
+    }
+
+    suspend fun getRecentWatchHistory(userId: Long, limit: Int = 3): List<WatchHistoryWithDetails> {
+        return watchHistoryDao.getRecentWatchHistory(userId, limit)
+    }
+
+    suspend fun addToWatchHistory(userId: Long, video: VideoItem) {
+        try {
+            videoItemDao.insertVideo(VideoItemEntity.fromVideoItem(video))
+            watchHistoryDao.insertWatchHistory(
+                WatchHistoryEntity(
+                    userId = userId,
+                    videoId = video.videoId
+                )
+            )
+        } catch (e: Exception) {
+            Log.e("VideoRepository", "Error adding to watch history: userId=$userId, videoId=${video.videoId}", e)
+            throw e
+        }
     }
 
     companion object {

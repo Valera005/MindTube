@@ -106,7 +106,7 @@ fun MainScreen() {
                 )
             )
         }
-    ) {
+    ) { paddingValues ->
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route
@@ -126,7 +126,8 @@ fun MainScreen() {
                     userId = currentUser?.id,
                     onVideoClick = { videoId ->
                         navController.navigate(Screen.Video.createRoute(videoId))
-                    }
+                    },
+                    paddingValues = paddingValues
                 )
             }
             composable(Screen.Profile.route) {
@@ -137,6 +138,10 @@ fun MainScreen() {
                     },
                     onLogout = {
                         currentUser = null
+                    },
+                    paddingValues = paddingValues,
+                    onVideoClick = { videoId ->
+                        navController.navigate(Screen.Video.createRoute(videoId))
                     }
                 )
             }
@@ -161,7 +166,7 @@ fun MainScreen() {
                         SearchState.lastSearchQuery = newPrompt
                         navController.navigate(Screen.VideoList.createRoute(newPrompt))
                     },
-                    paddingValues = it,
+                    paddingValues = paddingValues,
                     userId = currentUser?.id
                 )
             }
@@ -175,7 +180,8 @@ fun MainScreen() {
                 VideoScreen(
                     videoId = videoId,
                     fallbackVideoItem = fallbackVideo,
-                    modifier = Modifier.padding(it)
+                    modifier = Modifier.padding(paddingValues),
+                    userId = currentUser?.id
                 )
             }
         }

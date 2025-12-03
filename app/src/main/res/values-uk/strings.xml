@@ -12,6 +12,7 @@
     <string name="search">Пошук</string>
     <string name="search_videos">Пошук відео…</string>
     <string name="search_placeholder">Пошук відео…</string>
+    <string name="enter_search_query">введіть пошуковий запит</string>
     
     <string name="results_for">Результати для \"%1$s\"</string>
     <string name="no_videos_found">Відео не знайдено</string>
@@ -63,5 +64,7 @@
     <string name="unsave_video">Видалити зі збережених</string>
     <string name="no_saved_videos">Немає збережених відео</string>
     <string name="login_to_save">Увійдіть, щоб зберігати відео</string>
+    <string name="watch_history">Історія переглядів</string>
+    <string name="no_watch_history">Немає історії переглядів</string>
 </resources>
 

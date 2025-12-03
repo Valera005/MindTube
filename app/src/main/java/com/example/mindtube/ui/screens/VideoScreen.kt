@@ -17,19 +17,24 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,13 +64,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
+import com.example.mindtube.data.database.VideoRepository
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.network.RetrofitClient
 import com.example.mindtube.network.api.toVideoCardItem
+import com.example.mindtube.sensor.rememberAccelerometerState
 import com.example.mindtube.ui.components.formatPublishedDate
 import com.example.mindtube.ui.screens.formatViewCount
 import com.example.mindtube.ui.state.SearchState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -73,16 +81,49 @@ import kotlinx.coroutines.withContext
 fun VideoScreen(
     videoId: String,
     fallbackVideoItem: VideoItem? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    userId: Long? = null
 ) {
+    val context = LocalContext.current
+    val repository = VideoRepository.getInstance(context)
+    val scope = rememberCoroutineScope()
+    
     var video by remember(videoId) { mutableStateOf<VideoItem?>(fallbackVideoItem) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var watchHistoryAdded by remember(videoId) { mutableStateOf(false) }
+
+    // Separate LaunchedEffect for adding to watch history
+    // This runs whenever video or userId changes, but only once per videoId
+    LaunchedEffect(video, userId) {
+        val videoToAdd = video
+        if (videoToAdd != null && userId != null && !watchHistoryAdded) {
+            try {
+                withContext(Dispatchers.IO) {
+                    Log.d("VideoScreen", "Adding video ${videoToAdd.videoId} to watch history for user $userId")
+                    repository.addToWatchHistory(userId, videoToAdd)
+                    Log.d("VideoScreen", "Successfully added video ${videoToAdd.videoId} to watch history")
+                }
+                watchHistoryAdded = true
+            } catch (e: Exception) {
+                Log.e("VideoScreen", "Failed to add video ${videoToAdd.videoId} to watch history", e)
+            }
+        } else {
+            if (videoToAdd == null) {
+                Log.d("VideoScreen", "Video is null, cannot add to watch history")
+            }
+            if (userId == null) {
+                Log.d("VideoScreen", "UserId is null, cannot add to watch history")
+            }
+        }
+    }
 
     LaunchedEffect(videoId) {
+        watchHistoryAdded = false // Reset when videoId changes
         val cached = SearchState.videoDetailsCache[videoId]
         if (cached != null) {
-            video = cached.toVideoCardItem()
+            val cachedVideo = cached.toVideoCardItem()
+            video = cachedVideo
             return@LaunchedEffect
         }
 
@@ -93,7 +134,8 @@ fun VideoScreen(
                 RetrofitClient.youtubeApi.getVideoDetails(videoId)
             }
             SearchState.videoDetailsCache[videoId] = videoDetails
-            video = videoDetails.toVideoCardItem()
+            val loadedVideo = videoDetails.toVideoCardItem()
+            video = loadedVideo
         } catch (e: Exception) {
             errorMessage = "Failed to load video: ${e.message ?: ""}"
             Log.e("VideoScreen", "Error loading video", e)
@@ -138,6 +180,13 @@ fun VideoScreen(
     val videoItem = video!!
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isFaceDown = rememberAccelerometerState()
+    
+    val isSaved by if (userId != null) {
+        repository.isVideoSaved(userId, videoItem.videoId).collectAsState(initial = false)
+    } else {
+        remember { mutableStateOf(false) }
+    }
 
     if (isLandscape) {
         Row(
@@ -149,7 +198,7 @@ fun VideoScreen(
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize(), isFaceDown = isFaceDown)
             }
 
             Column(
@@ -170,7 +219,26 @@ fun VideoScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 16.dp)
+                        .then(
+                            if (userId != null) {
+                                Modifier.pointerInput(userId, isSaved) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            scope.launch {
+                                                if (isSaved) {
+                                                    repository.unsaveVideo(userId, videoItem.videoId)
+                                                } else {
+                                                    repository.saveVideo(userId, videoItem)
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
@@ -203,6 +271,26 @@ fun VideoScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
+                    }
+                    
+                    if (userId != null) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isSaved) {
+                                        repository.unsaveVideo(userId, videoItem.videoId)
+                                    } else {
+                                        repository.saveVideo(userId, videoItem)
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
+                                tint = if (isSaved) Color.Yellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -240,7 +328,7 @@ fun VideoScreen(
                     .aspectRatio(16f / 9f)
                     .background(MaterialTheme.colorScheme.background)
             ) {
-                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize())
+                YoutubePlayerWeb4(videoId, Modifier.fillMaxSize(), isFaceDown = isFaceDown)
             }
 
             Column(
@@ -261,7 +349,26 @@ fun VideoScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 16.dp)
+                        .then(
+                            if (userId != null) {
+                                Modifier.pointerInput(userId, isSaved) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            scope.launch {
+                                                if (isSaved) {
+                                                    repository.unsaveVideo(userId, videoItem.videoId)
+                                                } else {
+                                                    repository.saveVideo(userId, videoItem)
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
@@ -294,6 +401,26 @@ fun VideoScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
+                    }
+                    
+                    if (userId != null) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isSaved) {
+                                        repository.unsaveVideo(userId, videoItem.videoId)
+                                    } else {
+                                        repository.saveVideo(userId, videoItem)
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
+                                tint = if (isSaved) Color.Yellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -328,7 +455,8 @@ fun VideoScreen(
 @Composable
 fun YoutubePlayerWeb4(
     videoId: String, // e.g., "JfinxytTYFQ"
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFaceDown: Boolean = false
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val rgb = (backgroundColor.value.toInt() and 0x00FFFFFF)
@@ -340,10 +468,31 @@ fun YoutubePlayerWeb4(
     var fullscreenView: View? by remember { mutableStateOf(null) }
     var customViewCallback: WebChromeClient.CustomViewCallback? by remember { mutableStateOf(null) }
     var isFullscreen by remember { mutableStateOf(false) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     val html =
-        """<iframe style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        """<iframe id="youtube-player" style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId?enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
+
+    // Pause video when face down is detected
+    LaunchedEffect(isFaceDown) {
+        if (isFaceDown && webViewRef != null) {
+            val pauseScript = """
+                (function() {
+                    try {
+                        var iframe = document.getElementById('youtube-player');
+                        if (iframe && iframe.contentWindow) {
+                            iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube.com');
+                        }
+                    } catch(e) {
+                        console.error('Error pausing video:', e);
+                    }
+                })();
+            """.trimIndent()
+            webViewRef?.evaluateJavascript(pauseScript, null)
+            Log.d("YoutubePlayerWeb4", "Paused video due to face down detection")
+        }
+    }
 
     DisposableEffect(isFullscreen) {
         window?.let { w ->
@@ -392,6 +541,8 @@ fun YoutubePlayerWeb4(
                     settings.mediaPlaybackRequiresUserGesture = false
 //                    settings.loadWithOverviewMode = true
 //                    settings.useWideViewPort = true
+
+                    webViewRef = this
 
                     webChromeClient = object : WebChromeClient() {
                         override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
