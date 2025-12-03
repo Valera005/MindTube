@@ -17,11 +17,13 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
@@ -215,7 +217,26 @@ fun VideoScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 16.dp)
+                        .then(
+                            if (userId != null) {
+                                Modifier.pointerInput(userId, isSaved) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            scope.launch {
+                                                if (isSaved) {
+                                                    repository.unsaveVideo(userId, videoItem.videoId)
+                                                } else {
+                                                    repository.saveVideo(userId, videoItem)
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
@@ -326,7 +347,26 @@ fun VideoScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp),
+                        .padding(bottom = 16.dp)
+                        .then(
+                            if (userId != null) {
+                                Modifier.pointerInput(userId, isSaved) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            scope.launch {
+                                                if (isSaved) {
+                                                    repository.unsaveVideo(userId, videoItem.videoId)
+                                                } else {
+                                                    repository.saveVideo(userId, videoItem)
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
