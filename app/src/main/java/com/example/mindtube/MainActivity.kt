@@ -176,7 +176,8 @@ fun MainScreen() {
                 VideoScreen(
                     videoId = videoId,
                     fallbackVideoItem = fallbackVideo,
-                    modifier = Modifier.padding(paddingValues)
+                    modifier = Modifier.padding(paddingValues),
+                    userId = currentUser?.id
                 )
             }
         }

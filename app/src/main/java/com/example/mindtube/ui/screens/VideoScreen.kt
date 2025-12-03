@@ -24,12 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +62,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
+import com.example.mindtube.data.database.VideoRepository
 import com.example.mindtube.model.VideoItem
 import com.example.mindtube.network.RetrofitClient
 import com.example.mindtube.network.api.toVideoCardItem
@@ -66,6 +70,7 @@ import com.example.mindtube.ui.components.formatPublishedDate
 import com.example.mindtube.ui.screens.formatViewCount
 import com.example.mindtube.ui.state.SearchState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -73,7 +78,8 @@ import kotlinx.coroutines.withContext
 fun VideoScreen(
     videoId: String,
     fallbackVideoItem: VideoItem? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    userId: Long? = null
 ) {
     var video by remember(videoId) { mutableStateOf<VideoItem?>(fallbackVideoItem) }
     var isLoading by remember { mutableStateOf(false) }
@@ -138,6 +144,16 @@ fun VideoScreen(
     val videoItem = video!!
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    
+    val context = LocalContext.current
+    val repository = VideoRepository.getInstance(context)
+    val scope = rememberCoroutineScope()
+    
+    val isSaved by if (userId != null) {
+        repository.isVideoSaved(userId, videoItem.videoId).collectAsState(initial = false)
+    } else {
+        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    }
 
     if (isLandscape) {
         Row(
@@ -203,6 +219,26 @@ fun VideoScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
+                    }
+                    
+                    if (userId != null) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isSaved) {
+                                        repository.unsaveVideo(userId, videoItem.videoId)
+                                    } else {
+                                        repository.saveVideo(userId, videoItem)
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
+                                tint = if (isSaved) Color.Yellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -294,6 +330,26 @@ fun VideoScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
+                    }
+                    
+                    if (userId != null) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isSaved) {
+                                        repository.unsaveVideo(userId, videoItem.videoId)
+                                    } else {
+                                        repository.saveVideo(userId, videoItem)
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
+                                tint = if (isSaved) Color.Yellow else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
