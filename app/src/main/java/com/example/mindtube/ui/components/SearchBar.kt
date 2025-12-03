@@ -40,6 +40,12 @@ fun SearchBar(
             unfocusedBorderColor = MaterialTheme.colorScheme.onBackground,
             focusedBorderColor = MaterialTheme.colorScheme.secondary,
         ),
+        placeholder = {
+            androidx.compose.material3.Text(
+                text = stringResource(R.string.enter_search_query),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
+        },
         trailingIcon = {
             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
         },

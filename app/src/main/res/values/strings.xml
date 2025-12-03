@@ -12,6 +12,7 @@
     <string name="search">Search</string>
     <string name="search_videos">Search videos…</string>
     <string name="search_placeholder">Search videos…</string>
+    <string name="enter_search_query">enter search query</string>
     
     <string name="results_for">Results for \"%1$s\"</string>
     <string name="no_videos_found">No videos found</string>

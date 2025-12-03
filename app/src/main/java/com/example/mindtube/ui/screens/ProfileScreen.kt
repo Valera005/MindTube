@@ -175,7 +175,9 @@ fun AuthView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary)
             ) {
                 Text(
                     text = stringResource(if (isLoginMode) R.string.login else R.string.register),
@@ -196,7 +198,7 @@ fun AuthView(
                         if (isLoginMode) R.string.no_account_register
                         else R.string.have_account_login
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
         }
