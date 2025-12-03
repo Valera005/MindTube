@@ -174,7 +174,7 @@ fun VideoCard(
                         Icon(
                             imageVector = if (isSaved) Icons.Filled.Star else Icons.Outlined.StarBorder,
                             contentDescription = if (isSaved) stringResource(R.string.unsave_video) else stringResource(R.string.save_video),
-                            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (isSaved) Color.Yellow else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

@@ -2,6 +2,7 @@ package com.example.mindtube.ui.screens
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,8 @@ import com.example.mindtube.ui.components.VideoCard
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 fun SavedScreen(
     userId: Long? = null,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    paddingValues: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
     val repository = VideoRepository.getInstance(context)
@@ -64,6 +66,7 @@ fun SavedScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 100.dp)
+                .padding(bottom = paddingValues.calculateBottomPadding())
         ) {
             items(savedVideos) { savedVideo ->
                 val videoItem = savedVideo.video.toVideoItem()
