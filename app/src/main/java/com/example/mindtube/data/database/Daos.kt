@@ -62,14 +62,14 @@ interface SavedVideoDao {
 @Dao
 interface WatchHistoryDao {
     @Transaction
-    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY watchedAt DESC LIMIT :limit")
+    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY id DESC LIMIT :limit")
     suspend fun getRecentWatchHistory(userId: Long, limit: Int = 3): List<WatchHistoryWithDetails>
 
     @Transaction
-    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY watchedAt DESC")
+    @Query("SELECT * FROM watch_history WHERE userId = :userId ORDER BY id DESC")
     fun getWatchHistoryForUser(userId: Long): Flow<List<WatchHistoryWithDetails>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertWatchHistory(watchHistory: WatchHistoryEntity)
 
     @Query("DELETE FROM watch_history WHERE userId = :userId AND videoId = :videoId")

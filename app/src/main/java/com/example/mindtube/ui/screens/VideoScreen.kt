@@ -81,14 +81,46 @@ fun VideoScreen(
     modifier: Modifier = Modifier,
     userId: Long? = null
 ) {
+    val context = LocalContext.current
+    val repository = VideoRepository.getInstance(context)
+    val scope = rememberCoroutineScope()
+    
     var video by remember(videoId) { mutableStateOf<VideoItem?>(fallbackVideoItem) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var watchHistoryAdded by remember(videoId) { mutableStateOf(false) }
+
+    // Separate LaunchedEffect for adding to watch history
+    // This runs whenever video or userId changes, but only once per videoId
+    LaunchedEffect(video, userId) {
+        val videoToAdd = video
+        if (videoToAdd != null && userId != null && !watchHistoryAdded) {
+            try {
+                withContext(Dispatchers.IO) {
+                    Log.d("VideoScreen", "Adding video ${videoToAdd.videoId} to watch history for user $userId")
+                    repository.addToWatchHistory(userId, videoToAdd)
+                    Log.d("VideoScreen", "Successfully added video ${videoToAdd.videoId} to watch history")
+                }
+                watchHistoryAdded = true
+            } catch (e: Exception) {
+                Log.e("VideoScreen", "Failed to add video ${videoToAdd.videoId} to watch history", e)
+            }
+        } else {
+            if (videoToAdd == null) {
+                Log.d("VideoScreen", "Video is null, cannot add to watch history")
+            }
+            if (userId == null) {
+                Log.d("VideoScreen", "UserId is null, cannot add to watch history")
+            }
+        }
+    }
 
     LaunchedEffect(videoId) {
+        watchHistoryAdded = false // Reset when videoId changes
         val cached = SearchState.videoDetailsCache[videoId]
         if (cached != null) {
-            video = cached.toVideoCardItem()
+            val cachedVideo = cached.toVideoCardItem()
+            video = cachedVideo
             return@LaunchedEffect
         }
 
@@ -99,7 +131,8 @@ fun VideoScreen(
                 RetrofitClient.youtubeApi.getVideoDetails(videoId)
             }
             SearchState.videoDetailsCache[videoId] = videoDetails
-            video = videoDetails.toVideoCardItem()
+            val loadedVideo = videoDetails.toVideoCardItem()
+            video = loadedVideo
         } catch (e: Exception) {
             errorMessage = "Failed to load video: ${e.message ?: ""}"
             Log.e("VideoScreen", "Error loading video", e)
@@ -144,10 +177,6 @@ fun VideoScreen(
     val videoItem = video!!
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    
-    val context = LocalContext.current
-    val repository = VideoRepository.getInstance(context)
-    val scope = rememberCoroutineScope()
     
     val isSaved by if (userId != null) {
         repository.isVideoSaved(userId, videoItem.videoId).collectAsState(initial = false)

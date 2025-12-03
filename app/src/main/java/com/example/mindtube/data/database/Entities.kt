@@ -148,8 +148,7 @@ data class WatchHistoryEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val userId: Long,
-    val videoId: String,
-    val watchedAt: Long
+    val videoId: String
 )
 
 data class WatchHistoryWithDetails(

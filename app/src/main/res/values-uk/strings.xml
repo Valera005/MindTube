@@ -64,5 +64,7 @@
     <string name="unsave_video">Видалити зі збережених</string>
     <string name="no_saved_videos">Немає збережених відео</string>
     <string name="login_to_save">Увійдіть, щоб зберігати відео</string>
+    <string name="watch_history">Історія переглядів</string>
+    <string name="no_watch_history">Немає історії переглядів</string>
 </resources>
 

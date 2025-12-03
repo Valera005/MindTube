@@ -64,4 +64,6 @@
     <string name="unsave_video">Remove from saved</string>
     <string name="no_saved_videos">No saved videos</string>
     <string name="login_to_save">Log in to save videos</string>
+    <string name="watch_history">Watch History</string>
+    <string name="no_watch_history">No watch history</string>
 </resources>

@@ -138,6 +138,10 @@ fun MainScreen() {
                     },
                     onLogout = {
                         currentUser = null
+                    },
+                    paddingValues = paddingValues,
+                    onVideoClick = { videoId ->
+                        navController.navigate(Screen.Video.createRoute(videoId))
                     }
                 )
             }
