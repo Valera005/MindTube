@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
@@ -470,8 +471,22 @@ fun YoutubePlayerWeb4(
     var isFullscreen by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
+    val windowInfo = LocalWindowInfo.current
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    
+    val iframeHeightPx = if (isLandscape) {
+        val containerWidthPx = windowInfo.containerSize.height
+        (containerWidthPx / 5.7f).toInt()
+    } else {
+        val containerHeightPx = windowInfo.containerSize.height
+        (containerHeightPx / 11).toInt()
+    }
+
+    Log.d("VideoScreen", "YoutubePlayerWeb4 height: $iframeHeightPx")
+
     val html =
-        """<iframe id="youtube-player" style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="240px" src="https://www.youtube.com/embed/$videoId?enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        """<iframe id="youtube-player" style="backgroundColor: $backgroundColorHex; margin: 0; padding: 0; border: none;" width="100%" height="${iframeHeightPx}px" src="https://www.youtube.com/embed/$videoId?enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     """.trimIndent()
 
     // Pause video when face down is detected
